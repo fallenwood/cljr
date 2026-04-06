@@ -1,0 +1,14 @@
+(ns clojure-asp.main
+  (:require [clojure-asp.interop.app :as app]
+            [clojure-asp.routes :as routes])
+  (:import [Microsoft.AspNetCore.Builder WebApplication]))
+
+(defn start
+  "Accepts a pre-configured WebApplicationBuilder, builds and runs the app."
+  [builder]
+  (println "Starting ClojureCLR ASP.NET Core Minimal API...")
+  (let [web-app (-> builder
+                    (app/add-health-checks)
+                    (app/build)
+                    (routes/configure-routes))]
+    (app/run web-app "http://localhost:5000")))

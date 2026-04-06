@@ -1,0 +1,14 @@
+<Project>
+
+  <PropertyGroup>
+    <AssemblyName>MyApp</AssemblyName>
+    <EntryPoint>my-app.core/-main</EntryPoint>
+    <OutputPath>bin</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Source Include="src/my_app/math.cljr" />
+    <Source Include="src/my_app/core.cljr" />
+  </ItemGroup>
+
+</Project>

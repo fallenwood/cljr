@@ -1,0 +1,59 @@
+(ns clojure-asp.routes
+  (:require [clojure-asp.interop.app :as app]))
+
+;; In-memory store for demo purposes
+(def items (atom [{:id 1 :name "Learn Clojure" :done false}
+                  {:id 2 :name "Build API" :done false}]))
+
+(def next-id (atom 2))
+
+(defn handle-root [_context]
+  {:response/status 200
+   :response/body {"message" "Hello from ClojureCLR + ASP.NET Core!"
+                   "powered-by" "clojure-clr"}})
+
+(defn handle-get-items [_context]
+  {:response/status 200
+   :response/body @items})
+
+(defn get-route-value
+  "Gets a route parameter value from the HttpContext."
+  [context key]
+  (let [route-values (-> context :http/context .Request .RouteValues)]
+    (str (.get_Item route-values key))))
+
+(defn handle-get-item [context]
+  (let [id (Int64/Parse (get-route-value context "id"))
+        item (first (filter #(= (:id %) id) @items))]
+    (if item
+      {:response/status 200
+       :response/body item}
+      {:response/status 404
+       :response/body {"error" "Item not found"}})))
+
+(defn handle-create-item [context]
+  (let [body (:request/body context)
+        id (swap! next-id inc)
+        item {:id id
+              :name (:name body "Untitled")
+              :done (boolean (:done body))}]
+    (swap! items conj item)
+    {:response/status 201
+     :response/body item}))
+
+(defn handle-delete-item [context]
+  (let [id (Int64/Parse (get-route-value context "id"))]
+    (swap! items (fn [xs] (vec (remove #(= (:id %) id) xs))))
+    {:response/status 200
+     :response/body {"deleted" id}}))
+
+(defn configure-routes
+  "Registers all API routes on the WebApplication."
+  [app]
+  (-> app
+      (app/map-get "/" handle-root)
+      (app/map-get "/items" handle-get-items)
+      (app/map-get "/items/{id}" handle-get-item)
+      (app/map-post "/items" handle-create-item)
+      (app/map-delete "/items/{id}" handle-delete-item)
+      (app/map-health-checks "/healthz")))

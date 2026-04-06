@@ -1,0 +1,12 @@
+(ns mylib.strings
+  "String utility functions.")
+
+(defn shout
+  "Converts text to uppercase with exclamation."
+  [s]
+  (str (.ToUpper s) "!"))
+
+(defn whisper
+  "Converts text to lowercase with ellipsis."
+  [s]
+  (str (.ToLower s) "..."))

@@ -1,0 +1,75 @@
+{
+  "name": "clojure-lsp-clr",
+  "displayName": "Clojure (ClojureCLR LSP)",
+  "description": "Clojure language support powered by ClojureCLR LSP server on .NET",
+  "version": "0.1.0",
+  "publisher": "clojure-lsp-clr",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:clojure"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "clojure",
+        "aliases": ["Clojure", "clojure"],
+        "extensions": [".clj", ".cljs", ".cljc", ".cljr", ".edn"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "xml",
+        "aliases": ["XML", "xml"],
+        "extensions": [".cljproj"]
+      }
+    ],
+    "configuration": {
+      "title": "Clojure (ClojureCLR LSP)",
+      "properties": {
+        "clojureLspClr.serverPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the ClojureLspClr executable. If empty, searches PATH."
+        },
+        "clojureLspClr.trace.server": {
+          "type": "string",
+          "enum": ["off", "messages", "verbose"],
+          "default": "off",
+          "description": "Trace communication between VS Code and the LSP server."
+        }
+      }
+    },
+    "semanticTokenScopes": [
+      {
+        "language": "clojure",
+        "scopes": {
+          "macro": ["keyword.control.clojure"],
+          "function": ["entity.name.function.clojure"],
+          "variable": ["variable.other.definition.clojure"],
+          "namespace": ["entity.name.namespace.clojure"],
+          "keyword": ["constant.keyword.clojure"],
+          "regexp": ["string.regexp.clojure"]
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.75.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.8.0"
+  }
+}

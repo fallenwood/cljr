@@ -1,0 +1,12 @@
+<Project>
+
+  <PropertyGroup>
+    <AssemblyName>GlobApp</AssemblyName>
+    <EntryPoint>app.main/-main</EntryPoint>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Source Include="src/**/*.cljr" />
+  </ItemGroup>
+
+</Project>

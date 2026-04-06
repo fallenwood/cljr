@@ -1,0 +1,10 @@
+(ns my-app.core
+  "Main application entry point."
+  (:require [my-app.math :as math]))
+
+(defn -main []
+  (println "=== My ClojureCLR App ===")
+  (println (str "3 + 4 = " (math/add 3 4)))
+  (println (str "10 - 3 = " (math/subtract 10 3)))
+  (println (str "5! = " (math/factorial 5)))
+  (println "Done."))

@@ -1,0 +1,5 @@
+(ns dotnet-ref-app.core
+  (:import [MyLib Greeter]))
+
+(defn -main []
+  (println (Greeter/Hello "Clojure")))

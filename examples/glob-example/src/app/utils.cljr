@@ -1,0 +1,4 @@
+(ns app.utils)
+
+(defn greet [name]
+  (str "Hello, " name "!"))

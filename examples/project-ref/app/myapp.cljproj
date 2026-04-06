@@ -1,0 +1,16 @@
+<Project>
+
+  <PropertyGroup>
+    <AssemblyName>MyApp</AssemblyName>
+    <EntryPoint>myapp.core/-main</EntryPoint>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Source Include="src/myapp/core.cljr" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../lib/mylib.cljproj" />
+  </ItemGroup>
+
+</Project>

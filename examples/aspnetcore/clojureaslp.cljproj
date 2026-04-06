@@ -1,0 +1,16 @@
+<Project>
+
+  <PropertyGroup>
+    <AssemblyName>GlobApp</AssemblyName>
+    <EntryPoint>run/-main</EntryPoint>
+    <TargetFramework>net10.0</TargetFramework>
+    <ClojureVersion>1.12.2</ClojureVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Source Include="clojure_asp/**/*.cljr" />
+    <Source Include="run.cljr" />
+  </ItemGroup>
+
+</Project>

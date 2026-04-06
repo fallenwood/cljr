@@ -1,0 +1,19 @@
+(ns my-app.math
+  "Math utility functions.")
+
+(defn add
+  "Adds two numbers."
+  [a b]
+  (+ a b))
+
+(defn subtract
+  "Subtracts b from a."
+  [a b]
+  (- a b))
+
+(defn factorial
+  "Computes n! recursively."
+  [n]
+  (if (<= n 1)
+    1
+    (* n (factorial (dec n)))))

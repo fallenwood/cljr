@@ -1,0 +1,13 @@
+(ns myapp.core
+  "Application that uses the mylib library."
+  (:require [mylib.strings :as str-utils]
+            [mylib.math :as math]))
+
+(defn -main []
+  (println "=== Project Reference Demo ===")
+  (println (str-utils/shout "hello from the app"))
+  (println (str-utils/whisper "THIS IS A SECRET"))
+  (println (str "3^2 = " (math/square 3)))
+  (println (str "2^3 = " (math/cube 2)))
+  (println (str "sum of squares [1 2 3] = " (math/sum-of-squares [1 2 3])))
+  (println "Done."))

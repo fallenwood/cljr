@@ -1,0 +1,114 @@
+(ns clojure-asp.interop.http
+  (:import [Microsoft.AspNetCore.Http
+            HttpContext
+            HttpResponseWritingExtensions
+            RequestDelegate]
+           [System.IO StreamReader]
+           [System.Threading CancellationTokenSource]))
+
+(defn ->cancellation-token []
+  (-> (CancellationTokenSource.) .Token))
+
+(declare clj-val->json)
+
+(defn escape-json-string
+  "Escapes a string for JSON output."
+  [^String s]
+  (-> s
+      (.Replace "\\" "\\\\")
+      (.Replace "\"" "\\\"")
+      (.Replace "\n" "\\n")
+      (.Replace "\r" "\\r")
+      (.Replace "\t" "\\t")))
+
+(defn clj-map->json
+  "Converts a Clojure map to a JSON object string."
+  [m]
+  (str "{"
+       (clojure.string/join ","
+         (map (fn [[k v]]
+                (str "\"" (escape-json-string (if (keyword? k) (name k) (str k))) "\":"
+                     (clj-val->json v)))
+              m))
+       "}"))
+
+(defn clj-seq->json
+  "Converts a Clojure sequential to a JSON array string."
+  [coll]
+  (str "[" (clojure.string/join "," (map clj-val->json coll)) "]"))
+
+(defn clj-val->json
+  "Converts a Clojure value to a JSON value string."
+  [v]
+  (cond
+    (nil? v) "null"
+    (string? v) (str "\"" (escape-json-string v) "\"")
+    (number? v) (str v)
+    (boolean? v) (if v "true" "false")
+    (keyword? v) (str "\"" (escape-json-string (name v)) "\"")
+    (map? v) (clj-map->json v)
+    (sequential? v) (clj-seq->json v)
+    :else (str "\"" (escape-json-string (str v)) "\"")))
+
+(def json-doc-options (System.Text.Json.JsonDocumentOptions.))
+
+(defn json->clj
+  "Parses a JSON string into Clojure data using System.Text.Json."
+  [^String s]
+  (when-not (clojure.string/blank? s)
+    (let [doc (System.Text.Json.JsonDocument/Parse ^String s json-doc-options)
+          root (.RootElement doc)]
+      (letfn [(parse-el [el]
+                (let [kind (.ValueKind el)]
+                  (cond
+                    (= kind System.Text.Json.JsonValueKind/Object)
+                    (into {} (map (fn [prop]
+                                    [(keyword (.Name prop)) (parse-el (.Value prop))])
+                                  (.EnumerateObject el)))
+
+                    (= kind System.Text.Json.JsonValueKind/Array)
+                    (vec (map parse-el (.EnumerateArray el)))
+
+                    (= kind System.Text.Json.JsonValueKind/String)
+                    (.GetString el)
+
+                    (= kind System.Text.Json.JsonValueKind/Number)
+                    (let [raw (.GetRawText el)]
+                      (if (>= (.IndexOf raw ".") 0)
+                        (.GetDouble el)
+                        (.GetInt64 el)))
+
+                    (= kind System.Text.Json.JsonValueKind/True) true
+                    (= kind System.Text.Json.JsonValueKind/False) false
+                    (= kind System.Text.Json.JsonValueKind/Null) nil
+                    :else nil)))]
+        (parse-el root)))))
+
+(defn read-request-body [^HttpContext http-context]
+  (let [request (.Request http-context)
+        body-stream (.Body request)
+        reader (StreamReader. body-stream)]
+    (.ReadToEnd reader)))
+
+#_{:clj-kondo/ignore [:unresolved-symbol]}
+(defn request-handler
+  "Creates a RequestDelegate that bridges ASP.NET Core HTTP handling to a Clojure handler fn.
+   The handler fn receives a context map and returns a map with :response/status and :response/body."
+  [handler-fn]
+  (gen-delegate RequestDelegate [^HttpContext http-context]
+    (try
+      (let [raw-body (read-request-body http-context)
+            body (if (clojure.string/blank? raw-body)
+                   {}
+                   (json->clj raw-body))
+            context {:http/context http-context
+                     :request/body body}
+            result (handler-fn context)
+            response (.Response http-context)
+            _ (set! (.-StatusCode response) (int (:response/status result 200)))
+            _ (set! (.-ContentType response) "application/json")
+            response-body (clj-val->json (:response/body result))]
+        (HttpResponseWritingExtensions/WriteAsync response response-body (->cancellation-token)))
+      (catch Exception e
+        (println "Error handling request:" (.Message e))
+        (System.Threading.Tasks.Task/CompletedTask)))))

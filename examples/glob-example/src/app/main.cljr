@@ -1,0 +1,5 @@
+(ns app.main
+  (:require [app.utils :as u]))
+
+(defn -main []
+  (println (u/greet "Glob World")))

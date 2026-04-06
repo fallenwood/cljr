@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <AssemblyName>DotNetRefApp</AssemblyName>
+    <EntryPoint>dotnet-ref-app.core/-main</EntryPoint>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../mylib/MyLib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Source Include="src/**/*.cljr" />
+  </ItemGroup>
+</Project>

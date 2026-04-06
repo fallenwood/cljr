@@ -1,0 +1,17 @@
+(def x 1)
+(defn p [x] (println x))
+
+(defn fib [x]
+  (if (<= x 1)
+    x
+    (+ (fib (- x 1)) (fib (- x 2)))))
+
+(defn -main []
+  (p (fib 10)))
+
+(aaaa)
+
+(def x 111)
+
+
+(-main)

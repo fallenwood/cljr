@@ -1,0 +1,12 @@
+<Project>
+
+  <PropertyGroup>
+    <AssemblyName>MyLib</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Source Include="src/mylib/strings.cljr" />
+    <Source Include="src/mylib/math.cljr" />
+  </ItemGroup>
+
+</Project>

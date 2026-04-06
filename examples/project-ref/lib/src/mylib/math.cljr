@@ -1,0 +1,11 @@
+(ns mylib.math
+  "Math utility functions.")
+
+(defn square [x] (* x x))
+
+(defn cube [x] (* x x x))
+
+(defn sum-of-squares
+  "Sum of squares of a collection."
+  [coll]
+  (reduce + (map square coll)))

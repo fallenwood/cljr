@@ -1,0 +1,61 @@
+(ns clojure-asp.interop.app
+  (:require [clojure-asp.interop.http :as http])
+  (:import [Microsoft.AspNetCore.Builder
+            WebApplication
+            EndpointRouteBuilderExtensions
+            HealthCheckEndpointRouteBuilderExtensions]
+           [Microsoft.Extensions.DependencyInjection
+            HealthCheckServiceCollectionExtensions]))
+
+(defn create-builder
+  "Creates a WebApplicationBuilder with optional command-line args."
+  ([] (WebApplication/CreateBuilder))
+  ([args] (WebApplication/CreateBuilder args)))
+
+(defn add-health-checks
+  "Adds health check services to the builder."
+  [builder]
+  (-> builder .-Services (HealthCheckServiceCollectionExtensions/AddHealthChecks))
+  builder)
+
+(defn build
+  "Builds the WebApplication from the builder."
+  [builder]
+  (.Build builder))
+
+(defn map-get
+  "Maps a GET route to a Clojure handler function."
+  [^WebApplication app route handler-fn]
+  (EndpointRouteBuilderExtensions/MapGet app route (http/request-handler handler-fn))
+  app)
+
+(defn map-post
+  "Maps a POST route to a Clojure handler function."
+  [^WebApplication app route handler-fn]
+  (EndpointRouteBuilderExtensions/MapPost app route (http/request-handler handler-fn))
+  app)
+
+(defn map-put
+  "Maps a PUT route to a Clojure handler function."
+  [^WebApplication app route handler-fn]
+  (EndpointRouteBuilderExtensions/MapPut app route (http/request-handler handler-fn))
+  app)
+
+(defn map-delete
+  "Maps a DELETE route to a Clojure handler function."
+  [^WebApplication app route handler-fn]
+  (EndpointRouteBuilderExtensions/MapDelete app route (http/request-handler handler-fn))
+  app)
+
+(defn map-health-checks
+  "Maps a health check endpoint."
+  [^WebApplication app route]
+  (HealthCheckEndpointRouteBuilderExtensions/MapHealthChecks app route)
+  app)
+
+(defn run
+  "Runs the WebApplication. Blocks until the server shuts down."
+  ([^WebApplication app]
+   (.Run app))
+  ([^WebApplication app url]
+   (.Run app url)))
