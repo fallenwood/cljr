@@ -142,6 +142,14 @@ public static class BuildCommand
         var allSources = project.GetAllSourceFiles();
 
         var code = new StringBuilder();
+        if (!isExe)
+        {
+            code.AppendLine("internal static class CljrModule");
+            code.AppendLine("{");
+            code.AppendLine("    [System.Runtime.CompilerServices.ModuleInitializer]");
+            code.AppendLine("    internal static void Initialize()");
+            code.AppendLine("    {");
+        }
         code.AppendLine("var baseDir = AppContext.BaseDirectory;");
         code.AppendLine();
         // Preload all DLLs next to the exe so ClojureCLR can find types from referenced projects
@@ -177,6 +185,11 @@ public static class BuildCommand
             code.AppendLine("{");
             code.AppendLine($"    Console.Error.WriteLine(\"Entry point '{ns}/{fn}' not found.\");");
             code.AppendLine("    Environment.Exit(1);");
+            code.AppendLine("}");
+        }
+        else
+        {
+            code.AppendLine("    }");
             code.AppendLine("}");
         }
 

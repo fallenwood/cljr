@@ -13,4 +13,5 @@
     <ProjectReference Include="../lib/mylib.cljproj" />
   </ItemGroup>
 
+  <Import Project="../../../src/Cljr/Sdk/Sdk.targets" />
 </Project>

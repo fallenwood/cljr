@@ -9,4 +9,5 @@
     <Source Include="src/**/*.cljr" />
   </ItemGroup>
 
+  <Import Project="../../src/Cljr/Sdk/Sdk.targets" />
 </Project>

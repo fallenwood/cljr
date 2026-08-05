@@ -75,12 +75,19 @@ vim.lsp.start({
 
 A CLI tool for managing ClojureCLR projects using a `.cljproj` file format inspired by MSBuild's `.csproj`.
 
+### Install
+
+```bash
+dotnet tool install --global Cljr --version 0.1.0
+```
+
 ### Commands
 
 ```bash
 cljr run [path] [-- args...]   # Load sources and invoke the entry point
 cljr build [path]              # Compile to a distributable .NET assembly
 cljr info [path]               # Display project configuration
+dotnet build [path]            # Build through the Cljr MSBuild SDK
 ```
 
 If `[path]` is omitted, searches the current directory for a `.cljproj` file.
@@ -88,7 +95,7 @@ If `[path]` is omitted, searches the current directory for a `.cljproj` file.
 ### .cljproj Format
 
 ```xml
-<Project>
+<Project Sdk="Cljr/0.1.0">
   <PropertyGroup>
     <AssemblyName>MyApp</AssemblyName>
     <EntryPoint>my-app.core/-main</EntryPoint>
@@ -149,6 +156,7 @@ If `[path]` is omitted, searches the current directory for a `.cljproj` file.
 
 - **`cljr run`** — Sets `CLOJURE_LOAD_PATH`, loads source files via ClojureCLR `load-file` in dependency order, then invokes the entry point. Referenced .NET projects are built and their DLLs loaded automatically.
 - **`cljr build`** — Generates a wrapper .NET project that embeds Clojure sources, runs `dotnet publish` to produce a distributable executable or library.
+- **`dotnet build`** — Uses the Cljr MSBuild SDK and produces the same output as `cljr build`.
 - **Namespace convention** — `my-app.core` maps to `my_app/core.cljr` (dots → separators, dashes → underscores).
 - **Source root inference** — Source roots are inferred from namespace declarations for `require` resolution.
 

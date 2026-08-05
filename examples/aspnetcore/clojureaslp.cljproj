@@ -13,4 +13,5 @@
     <Source Include="run.cljr" />
   </ItemGroup>
 
+  <Import Project="../../src/Cljr/Sdk/Sdk.targets" />
 </Project>

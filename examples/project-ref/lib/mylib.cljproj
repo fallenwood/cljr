@@ -9,4 +9,5 @@
     <Source Include="src/mylib/math.cljr" />
   </ItemGroup>
 
+  <Import Project="../../../src/Cljr/Sdk/Sdk.targets" />
 </Project>

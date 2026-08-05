@@ -8,6 +8,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>cljr</ToolCommandName>
+    <PackageId>Cljr</PackageId>
+    <Version>0.1.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,6 +20,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Cljr.ProjectModel\Cljr.ProjectModel.csproj" />
+    <None Include="Sdk\Sdk.props" Pack="true" PackagePath="Sdk" />
+    <None Include="Sdk\Sdk.targets" Pack="true" PackagePath="Sdk" />
   </ItemGroup>
 
 </Project>

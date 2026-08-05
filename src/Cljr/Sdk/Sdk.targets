@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <CljrToolPath>$(MSBuildThisFileDirectory)..\tools\net10.0\any\cljr.dll</CljrToolPath>
+    <CljrCommand Condition="Exists('$(CljrToolPath)')">dotnet &quot;$(CljrToolPath)&quot;</CljrCommand>
+    <CljrCommand Condition="'$(CljrCommand)' == '' and Exists('$(MSBuildThisFileDirectory)..\Cljr.csproj')">dotnet run --project &quot;$(MSBuildThisFileDirectory)..\Cljr.csproj&quot; -c Release --</CljrCommand>
+  </PropertyGroup>
+
+  <Target Name="Build">
+    <Error Condition="'$(CljrCommand)' == ''" Text="The cljr build tool could not be found." />
+    <Exec Command="$(CljrCommand) build &quot;$(MSBuildProjectFullPath)&quot;" />
+  </Target>
+</Project>
